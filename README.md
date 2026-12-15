@@ -1,5 +1,10 @@
 # 01 — PulseGuard: Streaming IoT Predictive Maintenance
 
+## Preview
+
+![01-pulseguard-anomaly-iot preview](assets/preview.png)
+
+
 **Domain:** Industrial IoT & Predictive Maintenance  
 **ML Approach:** Online EWMA (Exponentially Weighted Moving Average) + Multivariate RMS Z-Score Drift Detection (with anomaly-gated baseline updates to prevent model poisoning).
 
