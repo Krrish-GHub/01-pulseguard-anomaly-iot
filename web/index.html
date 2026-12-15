@@ -5,28 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseGuard — IoT Predictive Maintenance</title>
   <style>
-    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f8fafc; --muted: #94a3b8; --ok: #10b981; --warn: #f59e0b; --crit: #ef4444; --accent: #38bdf8; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
-    button, select { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .val { font-size: 1.7rem; font-weight: 700; margin-top: 6px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-    .NORMAL { background: rgba(16,185,129,.15); color: var(--ok); }
-    .WARNING { background: rgba(245,158,11,.15); color: var(--warn); }
-    .CRITICAL { background: rgba(239,68,68,.15); color: var(--crit); }
-    canvas { width: 100%; height: 220px; background: #090e1a; border-radius: 10px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); }
+    :root {
+      color-scheme: dark;
+      --canvas: oklch(0.145 0.008 240);
+      --surface: oklch(0.185 0.010 240);
+      --well: oklch(0.120 0.006 240);
+      --border: oklch(0.295 0.012 240);
+      --border-strong: oklch(0.390 0.014 240);
+      --text: oklch(0.955 0.004 240);
+      --text-muted: oklch(0.735 0.010 240);
+      --accent: oklch(0.660 0.160 220);
+      --accent-ink: oklch(0.145 0.020 220);
+      --ok: oklch(0.720 0.150 155);
+      --warn: oklch(0.780 0.150 75);
+      --crit: oklch(0.660 0.190 25);
+      --ease-press: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-hover: ease;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--canvas); color: var(--text); padding: 1.5rem; line-height: 1.5; }
+    .wrap { max-width: 68rem; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: var(--text-muted); font-size: 0.9375rem; margin-top: 0.25rem; max-width: 65ch; }
+    .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    button, select {
+      min-height: 44px; padding: 0.5rem 0.875rem; border-radius: 8px; font-size: 1rem; font-weight: 600;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+      transition: background-color 140ms var(--ease-hover), border-color 140ms var(--ease-hover), transform 160ms var(--ease-press);
+    }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    @media (hover: hover) and (pointer: fine) {
+      button:hover, select:hover { border-color: var(--border-strong); background: oklch(0.220 0.012 240); }
+      button.primary:hover { background: color-mix(in srgb, var(--accent), #000 10%); border-color: color-mix(in srgb, var(--accent), #000 10%); }
+    }
+    button:active { transform: scale(0.97); }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:disabled { background: oklch(0.210 0.006 240); color: oklch(0.550 0.008 240); border-color: var(--border); cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.875rem; margin-bottom: 1rem; }
+    @media (max-width: 48rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 26rem) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .label { color: var(--text-muted); font-size: 0.8125rem; font-weight: 500; }
+    .val { font-size: 1.625rem; font-weight: 700; margin-top: 0.375rem; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.625rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 700; }
+    .NORMAL { background: oklch(0.230 0.045 155); color: var(--ok); }
+    .WARNING { background: oklch(0.250 0.055 75); color: var(--warn); }
+    .CRITICAL { background: oklch(0.240 0.070 25); color: var(--crit); }
+    .chart-box { position: relative; min-height: 220px; background: var(--well); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; margin-top: 0.625rem; }
+    canvas { display: block; width: 100%; height: 204px; }
+    .table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; min-width: 34rem; }
+    th, td { text-align: left; padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; }
+    .status-line { min-height: 1.25rem; color: var(--text-muted); font-size: 0.8125rem; margin-bottom: 0.75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      button, select { transition: background-color 140ms var(--ease-hover), border-color 140ms var(--ease-hover); }
+      button:active { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -34,39 +70,44 @@
     <header>
       <div>
         <h1>PulseGuard — Streaming IoT Anomaly Detector</h1>
-        <div class="sub">Online EWMA + Multivariate RMS Z-Score Drift Engine</div>
+        <p class="sub">Online EWMA baseline adaptation with multivariate RMS Z-score drift scoring.</p>
       </div>
       <div class="controls">
-        <select id="faultMode">
+        <label for="faultMode" class="label" style="position:absolute;left:-9999px;">Fault Scenario</label>
+        <select id="faultMode" aria-label="Fault scenario">
           <option value="normal">Healthy Operation</option>
           <option value="overheat">Inject: Thermal Overheat</option>
           <option value="bearing_wear">Inject: Bearing Vibration</option>
           <option value="voltage_sag">Inject: Voltage Sag</option>
         </select>
-        <button class="primary" onclick="stepOnce()">Sample Telemetry</button>
+        <button id="sampleBtn" class="primary" onclick="stepOnce()">Sample Telemetry</button>
         <button id="autoBtn" onclick="toggleAuto()">Start Live Stream</button>
         <button onclick="resetStream()">Reset</button>
       </div>
     </header>
 
+    <div id="liveMsg" class="status-line" aria-live="polite">Ready to sample sensor telemetry.</div>
+
     <div class="grid">
-      <div class="card"><div class="label">Status</div><div class="val" id="statusBadge"><span class="badge NORMAL">NORMAL</span></div></div>
+      <div class="card"><div class="label">System Status</div><div class="val" id="statusBadge"><span class="badge NORMAL">NORMAL</span></div></div>
       <div class="card"><div class="label">Anomaly Probability</div><div class="val" id="probVal">0.0%</div></div>
       <div class="card"><div class="label">Multivariate RMS-Z</div><div class="val" id="rmsVal">0.00</div></div>
-      <div class="card"><div class="label">Primary Driver</div><div class="val" id="driverVal" style="font-size:1.15rem">—</div></div>
+      <div class="card"><div class="label">Primary Sensor Driver</div><div class="val" id="driverVal" style="font-size:1.125rem;">—</div></div>
     </div>
 
-    <div class="card" style="margin-bottom:18px;">
-      <div class="label" style="margin-bottom:8px;">Real-Time Multivariate Anomaly Score (RMS-Z)</div>
-      <canvas id="chart" width="960" height="220"></canvas>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="label">Real-Time Multivariate Anomaly Score (RMS-Z, Threshold = 2.80)</div>
+      <div class="chart-box"><canvas id="chart" width="960" height="204"></canvas></div>
     </div>
 
     <div class="card">
       <div class="label">Recent Telemetry &amp; Z-Score Alerts</div>
-      <table>
-        <thead><tr><th>#</th><th>Severity</th><th>Temp (°C)</th><th>Vib (mm/s)</th><th>RPM</th><th>Voltage (V)</th><th>RMS-Z</th></tr></thead>
-        <tbody id="logBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Severity</th><th>Temp (°C)</th><th>Vib (mm/s)</th><th>RPM</th><th>Voltage (V)</th><th>RMS-Z</th></tr></thead>
+          <tbody id="logBody"><tr><td colspan="7" style="color:var(--text-muted);">No samples recorded yet.</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
   <script>
@@ -75,28 +116,47 @@
 
     async function stepOnce() {
       const fault_mode = document.getElementById('faultMode').value;
-      const res = await fetch('/api/tick', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ fault_mode })
-      });
-      const data = await res.json();
-      points.push(data);
-      if (points.length > 40) points.shift();
-      render(data);
+      const liveMsg = document.getElementById('liveMsg');
+      try {
+        const res = await fetch('/api/tick', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fault_mode })
+        });
+        if (!res.ok) throw new Error('Telemetry request failed');
+        const data = await res.json();
+        points.push(data);
+        if (points.length > 40) points.shift();
+        render(data);
+        liveMsg.textContent = `Sample #${data.samples_seen}: ${data.severity} (RMS-Z ${data.rms_z.toFixed(2)})`;
+      } catch (err) {
+        liveMsg.textContent = 'Error: unable to reach telemetry server.';
+      }
     }
 
     async function resetStream() {
+      if (timer) toggleAuto();
       await fetch('/api/reset', { method: 'POST' });
       points = [];
-      document.getElementById('logBody').innerHTML = '';
+      document.getElementById('logBody').innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">Stream reset. Sample telemetry to begin.</td></tr>';
+      document.getElementById('probVal').textContent = '0.0%';
+      document.getElementById('rmsVal').textContent = '0.00';
+      document.getElementById('driverVal').textContent = '—';
+      document.getElementById('statusBadge').innerHTML = '<span class="badge NORMAL">NORMAL</span>';
+      document.getElementById('liveMsg').textContent = 'Baseline reset.';
       drawChart();
     }
 
     function toggleAuto() {
       const btn = document.getElementById('autoBtn');
-      if (timer) { clearInterval(timer); timer = null; btn.textContent = 'Start Live Stream'; }
-      else { timer = setInterval(stepOnce, 700); btn.textContent = 'Pause Stream'; }
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        btn.textContent = 'Start Live Stream';
+      } else {
+        timer = setInterval(stepOnce, 700);
+        btn.textContent = 'Pause Stream';
+      }
     }
 
     function render(d) {
@@ -105,8 +165,10 @@
       document.getElementById('rmsVal').textContent = d.rms_z.toFixed(2);
       document.getElementById('driverVal').textContent = d.primary_driver;
       const tbody = document.getElementById('logBody');
-      const row = `<tr><td>${d.samples_seen}</td><td><span class="badge ${d.severity}">${d.severity}</span></td><td>${d.reading.temperature_c}</td><td>${d.reading.vibration_mm_s}</td><td>${d.reading.rpm}</td><td>${d.reading.voltage_v}</td><td>${d.rms_z}</td></tr>`;
-      tbody.innerHTML = row + tbody.innerHTML.split('</tr>').slice(0, 8).join('</tr>');
+      const rows = points.slice(-8).reverse().map(p =>
+        `<tr><td>${p.samples_seen}</td><td><span class="badge ${p.severity}">${p.severity}</span></td><td>${p.reading.temperature_c}</td><td>${p.reading.vibration_mm_s}</td><td>${p.reading.rpm}</td><td>${p.reading.voltage_v}</td><td>${p.rms_z}</td></tr>`
+      ).join('');
+      tbody.innerHTML = rows;
       drawChart();
     }
 
@@ -115,7 +177,7 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
       const threshY = c.height - (2.8 / 6.0) * (c.height - 20) - 10;
-      ctx.strokeStyle = '#ef444466';
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
       ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(0, threshY); ctx.lineTo(c.width, threshY); ctx.stroke();
       ctx.setLineDash([]);
